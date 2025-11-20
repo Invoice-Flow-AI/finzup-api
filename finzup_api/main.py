@@ -103,7 +103,7 @@ async def process_invoice_endpoint(
         "num_pages": get_num_pages(content, file_type),
         "tokens_used": result.usage_metadata.get("total_tokens", -1),
         "status": "success" if result.invoice_data else "error",
-        "created_at": datetime.now(UTC),
+        "created_at": datetime.now(UTC).isoformat(),
         "input_data": {"file_name": file.filename, "file_size": len(content)},
         "output_data": result.invoice_data.model_dump() if result.invoice_data else None,
         "error_message": result.error
