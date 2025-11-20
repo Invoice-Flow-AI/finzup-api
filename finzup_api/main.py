@@ -305,6 +305,55 @@ class LoginRequest(BaseModel):
     email: str
     password: str
 
+class RegisterRequest(BaseModel):
+    email: str
+    full_name: str
+    password: str
+
+@app.post(f"{settings.API_V1_STR}/auth/register", response_model=Token)
+async def register(register_data: RegisterRequest):
+    """Register a new user and get access token"""
+    try:
+        # Check if user already exists
+        existing_user = await get_user(register_data.email)
+        if existing_user:
+            raise HTTPException(status_code=400, detail="User with this email already exists")
+        
+        # Hash password
+        hashed_password = get_password_hash(register_data.password)
+        
+        # Create user data
+        user_data = {
+            "id": str(uuid.uuid4()),
+            "email": register_data.email,
+            "hashed_password": hashed_password,
+            "full_name": register_data.full_name,
+            "is_active": True,
+            "is_superuser": False,
+            "api_key": None,
+            "api_key_created_at": None,
+            "api_key_last_used": None,
+            "created_at": datetime.now(UTC).isoformat(),
+            "updated_at": datetime.now(UTC).isoformat()
+        }
+        
+        # Create user in database
+        created_user = await create_user(user_data)
+        
+        # Create tokens
+        access_token = create_access_token(str(created_user["id"]))
+        refresh_token = create_refresh_token(str(created_user["id"]))
+        
+        return {
+            "access_token": access_token,
+            "refresh_token": refresh_token,
+            "token_type": "bearer"
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 @app.post(f"{settings.API_V1_STR}/auth/login", response_model=Token)
 async def login(login_data: LoginRequest):
     """Login and get access token"""
