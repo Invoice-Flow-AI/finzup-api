@@ -15,7 +15,16 @@ import base64
 settings = get_settings()
 
 # Initialize the Gemini model
-model = init_chat_model(model=settings.GEMINI_MODEL, model_provider="google_genai", temperature=0)
+if not settings.GOOGLE_API_KEY:
+    raise ValueError("GOOGLE_API_KEY is not set. Please set it in your environment or .env file.")
+
+# Pass API key explicitly to avoid falling back to ADC
+model = init_chat_model(
+    model=settings.GEMINI_MODEL,
+    model_provider="google_genai",
+    temperature=0,
+    api_key=settings.GOOGLE_API_KEY,
+)
 
 class ProcessInvoiceResponse(BaseModel):
     """Response model for invoice processing"""
