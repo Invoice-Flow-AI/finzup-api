@@ -30,7 +30,8 @@ dependencies = [
     "sentry-sdk>=2.0.0",
     "orjson>=3.9.0",
     "gunicorn>=21.2.0",
-    "alembic>=1.13.0"
+    "alembic>=1.13.0",
+    "pyyaml>=6.0.0"
 ]
 requires-python = ">=3.12"
 readme = "README.md"
