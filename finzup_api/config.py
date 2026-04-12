@@ -1,10 +1,9 @@
 from pydantic_settings import BaseSettings
 from functools import lru_cache
-from typing import Optional, Set
+from typing import Optional, Set, List
 import os
 
 class Settings(BaseSettings):
-    # API Settings
     API_V1_STR: str = "/api/v1"
     PROJECT_NAME: str = "Finzup API"
     
@@ -25,6 +24,16 @@ class Settings(BaseSettings):
     # File Upload
     MAX_UPLOAD_SIZE: int = 10 * 1024 * 1024  # 10MB
     ALLOWED_EXTENSIONS: Set[str] = {"pdf", "png", "jpg", "jpeg"}
+    
+    # CORS - comma-separated list of allowed origins
+    CORS_ORIGINS: str = "http://localhost:3000"
+    
+    # Sentry (optional)
+    SENTRY_DSN: Optional[str] = os.getenv("SENTRY_DSN")
+    
+    @property
+    def cors_origins_list(self) -> List[str]:
+        return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
     
     class Config:
         env_file = ".env"
